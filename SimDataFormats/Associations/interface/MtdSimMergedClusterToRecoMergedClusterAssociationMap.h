@@ -3,7 +3,7 @@
 
 #include "DataFormats/Provenance/interface/ProductID.h"
 #include "DataFormats/Common/interface/HandleBase.h"
-#include "DataFormats/FTLRecHit/interface/FTLMergedClusterCollections.h"
+#include "DataFormats/FTLRecHit/interface/MTDClusterCollections.h"
 #include "SimDataFormats/CaloAnalysis/interface/MtdSimMergedClusterFwd.h"
 
 #include <vector>
@@ -11,13 +11,13 @@
 #include <algorithm>
 
 /**
- * Maps MtdSimMergedClusterRef to FTLMergedClusterRef
+ * Maps MtdSimMergedClusterRef to MTDClusterRef
  *
  */
 class MtdSimMergedClusterToRecoMergedClusterAssociationMap {
 public:
   using key_type = MtdSimMergedClusterRef;
-  using mapped_type = FTLMergedClusterRef;
+  using mapped_type = MTDClusterRef;
   using value_type = std::pair<key_type, std::vector<mapped_type>>;
   using map_type = std::vector<value_type>;
   using const_iterator = typename map_type::const_iterator;
@@ -28,7 +28,7 @@ public:
   /// Destructor
   ~MtdSimMergedClusterToRecoMergedClusterAssociationMap();
 
-  void emplace_back(const MtdSimMergedClusterRef& simClus, std::vector<FTLMergedClusterRef>& recoClusVect) {
+  void emplace_back(const MtdSimMergedClusterRef& simClus, std::vector<MTDClusterRef>& recoClusVect) {
     map_.emplace_back(simClus, recoClusVect);
   }
 
@@ -44,7 +44,7 @@ public:
 
   range equal_range(const MtdSimMergedClusterRef& key) const {
     auto result =
-        std::equal_range(map_.begin(), map_.end(), value_type(key, std::vector<FTLMergedClusterRef>()), compare);
+        std::equal_range(map_.begin(), map_.end(), value_type(key, std::vector<MTDClusterRef>()), compare);
     return result;
   }
 

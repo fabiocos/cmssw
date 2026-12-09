@@ -20,8 +20,8 @@ MtdRecoMergedClusterToSimMergedClusterAssociatorByHitsImpl::MtdRecoMergedCluster
 //
 
 reco::MergedRecoToSimCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssociatorByHitsImpl::associateRecoToSim(
-    const edm::Handle<FTLMergedClusterCollection>& btlRecoClusH,
-    const edm::Handle<FTLMergedClusterCollection>& etlRecoClusH,
+    const edm::Handle<MTDClusterCollection>& btlRecoClusH,
+    const edm::Handle<MTDClusterCollection>& etlRecoClusH,
     const edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>& btlConstituentsH,
     const edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>& etlConstituentsH,
     const edm::Handle<MtdSimMergedClusterCollection>& simMergedClusH) const {
@@ -29,7 +29,7 @@ reco::MergedRecoToSimCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssocia
 
   // -- get collections
   std::array<
-      std::pair<edm::Handle<FTLMergedClusterCollection>, edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>>,
+      std::pair<edm::Handle<MTDClusterCollection>, edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>>,
       2>
       inputRecoMergedClus{{{btlRecoClusH, btlConstituentsH}, {etlRecoClusH, etlConstituentsH}}};
   const auto& simMergedClusters = *simMergedClusH.product();
@@ -56,7 +56,7 @@ reco::MergedRecoToSimCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssocia
       }
       size_t clusterIndex = 0;
       for (const auto& recoMergedClus : detSet) {
-        FTLMergedClusterRef recoMergedClusterRef = edmNew::makeRefTo(recoMergedClusH, &recoMergedClus);
+        MTDClusterRef recoMergedClusterRef = edmNew::makeRefTo(recoMergedClusH, &recoMergedClus);
         std::vector<MtdSimMergedClusterRef> simClusterRefs;
         const auto& constituentRefs = (*constIt)[clusterIndex];
 
@@ -106,8 +106,8 @@ reco::MergedRecoToSimCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssocia
 }
 
 reco::MergedSimToRecoCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssociatorByHitsImpl::associateSimToReco(
-    const edm::Handle<FTLMergedClusterCollection>& btlRecoClusH,
-    const edm::Handle<FTLMergedClusterCollection>& etlRecoClusH,
+    const edm::Handle<MTDClusterCollection>& btlRecoClusH,
+    const edm::Handle<MTDClusterCollection>& etlRecoClusH,
     const edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>& btlConstituentsH,
     const edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>& etlConstituentsH,
     const edm::Handle<MtdSimMergedClusterCollection>& simMergedClusH) const {
@@ -116,12 +116,12 @@ reco::MergedSimToRecoCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssocia
   // -- get the collections
   const auto& simMergedClusters = *simMergedClusH.product();
   std::array<
-      std::pair<edm::Handle<FTLMergedClusterCollection>, edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>>,
+      std::pair<edm::Handle<MTDClusterCollection>, edm::Handle<edmNew::DetSetVector<std::vector<FTLClusterRef>>>>,
       2>
       inputH{{{btlRecoClusH, btlConstituentsH}, {etlRecoClusH, etlConstituentsH}}};
 
   // make preliminary map: recoCluster => recoMergedCluster
-  std::map<FTLClusterRef, std::vector<FTLMergedClusterRef>> recoClusToMergedMap;
+  std::map<FTLClusterRef, std::vector<MTDClusterRef>> recoClusToMergedMap;
   for (const auto& [recoMergedClusH, constituentsH] : inputH) {
     if (!recoMergedClusH.isValid() || !constituentsH.isValid())
       continue;
@@ -131,7 +131,7 @@ reco::MergedSimToRecoCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssocia
         continue;
       size_t clusterIndex = 0;
       for (const auto& recoMergedClus : detSet) {
-        FTLMergedClusterRef recoMergedClusterRef = edmNew::makeRefTo(recoMergedClusH, &recoMergedClus);
+        MTDClusterRef recoMergedClusterRef = edmNew::makeRefTo(recoMergedClusH, &recoMergedClus);
         const auto& constituentRefs = (*constIt)[clusterIndex];
         for (const auto& recoClusRef : constituentRefs) {
           recoClusToMergedMap[recoClusRef].push_back(recoMergedClusterRef);
@@ -149,7 +149,7 @@ reco::MergedSimToRecoCollectionMtd MtdRecoMergedClusterToSimMergedClusterAssocia
     // query the simToReco map and retrieve list of reco clusters
     auto const& simMergedClusterRef =
         edm::Ref<MtdSimMergedClusterCollection>(simMergedClusH, &simMergedClus - &(*simMergedClusters.begin()));
-    std::vector<FTLMergedClusterRef> recoMergedClusterRefs;
+    std::vector<MTDClusterRef> recoMergedClusterRefs;
 
     // iterate over component clusters
     for (const auto& simClusterRef : simMergedClus.clusters()) {

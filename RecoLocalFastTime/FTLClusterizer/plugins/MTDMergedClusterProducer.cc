@@ -8,7 +8,7 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 
-#include "DataFormats/FTLRecHit/interface/FTLMergedClusterCollections.h"
+#include "DataFormats/FTLRecHit/interface/MTDClusterCollections.h"
 #include "DataFormats/FTLRecHit/interface/FTLClusterCollections.h"
 #include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/ForwardDetId/interface/BTLDetId.h"
@@ -58,7 +58,7 @@ private:
   edm::ESGetToken<MTDClusterParameterEstimator, MTDCPERecord> cpeToken_;
 
   bool areTimingCompatible(const FTLCluster* c1, const FTLCluster* c2);
-  FTLMergedCluster mergeClusters(const std::vector<const FTLCluster*>& clusters,
+  MTDCluster mergeClusters(const std::vector<const FTLCluster*>& clusters,
                                  const MTDGeometry& geom,
                                  edm::Handle<FTLClusterCollection> btlClustersHandle,
                                  const MTDClusterParameterEstimator& cpe);
@@ -83,8 +83,8 @@ MTDMergedClusterProducer::MTDMergedClusterProducer(const edm::ParameterSet& conf
       mtdgeoToken_(esConsumes<MTDGeometry, MTDDigiGeometryRecord>()),
       mtdtopoToken_(esConsumes<MTDTopology, MTDTopologyRcd>()),
       cpeToken_(esConsumes<MTDClusterParameterEstimator, MTDCPERecord>(edm::ESInputTag("", "MTDCPEBase"))) {
-  produces<FTLMergedClusterCollection>(btlMergedClusterInstance_);
-  produces<FTLMergedClusterCollection>(etlMergedClusterInstance_);
+  produces<MTDClusterCollection>(btlMergedClusterInstance_);
+  produces<MTDClusterCollection>(etlMergedClusterInstance_);
   if (saveMergedClusterConstituents_) {
     produces<edmNew::DetSetVector<std::vector<FTLClusterRef>>>(btlConstituentsInstance_);
     produces<edmNew::DetSetVector<std::vector<FTLClusterRef>>>(etlConstituentsInstance_);
@@ -102,7 +102,7 @@ bool MTDMergedClusterProducer::areTimingCompatible(const FTLCluster* c1, const F
   return compatible;
 }
 
-FTLMergedCluster MTDMergedClusterProducer::mergeClusters(const std::vector<const FTLCluster*>& clusters,
+MTDCluster MTDMergedClusterProducer::mergeClusters(const std::vector<const FTLCluster*>& clusters,
                                                          const MTDGeometry& geom,
                                                          edm::Handle<FTLClusterCollection> mtdClustersHandle,
                                                          const MTDClusterParameterEstimator& cpe) {
@@ -230,7 +230,7 @@ FTLMergedCluster MTDMergedClusterProducer::mergeClusters(const std::vector<const
                                                 << mergedId.rawId() << " , geometry not available";
   }
 
-  FTLMergedCluster mergedCluster(mergedId, totalEnergy, avgTime, avgTimeError, avgX, avgY, avgXError, avgYError);
+  MTDCluster mergedCluster(mergedId, totalEnergy, avgTime, avgTimeError, avgX, avgY, avgXError, avgYError);
 
   for (size_t i = 0; i < hitDetId.size(); i++) {
     mergedCluster.addHit(hitDetId[i], hitRow[i], hitCol[i], hitTime[i], hitTimeError[i], hitEnergy[i]);
@@ -255,9 +255,9 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
 
   LogTrace("MTDMergedClusterProducer") << "Processing event " << e.id();
 
-  auto btlOutput = std::make_unique<FTLMergedClusterCollection>();
+  auto btlOutput = std::make_unique<MTDClusterCollection>();
   auto btlConstituentsOutput = std::make_unique<edmNew::DetSetVector<std::vector<FTLClusterRef>>>();
-  auto etlOutput = std::make_unique<FTLMergedClusterCollection>();
+  auto etlOutput = std::make_unique<MTDClusterCollection>();
   auto etlConstituentsOutput = std::make_unique<edmNew::DetSetVector<std::vector<FTLClusterRef>>>();
   auto const& cpe = es.getData(cpeToken_);
 
@@ -312,7 +312,7 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
     bool alreadyMergedThisCluster = false;
     uint32_t currentRawId = 0;
     std::unordered_set<uint32_t> visitedRawIds;
-    std::unique_ptr<edmNew::DetSetVector<FTLMergedCluster>::FastFiller> filler;
+    std::unique_ptr<edmNew::DetSetVector<MTDCluster>::FastFiller> filler;
     std::unique_ptr<edmNew::DetSetVector<std::vector<FTLClusterRef>>::FastFiller> constituentsFiller;
 
     size_t index(0);
@@ -381,14 +381,14 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
       }
 
       // create mergedcluster from merged (or from single cluster if no merge happened)
-      FTLMergedCluster mergedCluster = mergeClusters(mergedClusterClusters, geom, btlClustersHandle, cpe);
+      MTDCluster mergedCluster = mergeClusters(mergedClusterClusters, geom, btlClustersHandle, cpe);
       uint32_t clusterId = mergedCluster.id().rawId();
 
       if (clusterId != currentRawId) {  //new detId? if yes we need to declare a new filler
         visitedRawIds.insert(clusterId);
         //new filler when changning the rawId
         filler.reset();
-        filler = std::make_unique<edmNew::DetSetVector<FTLMergedCluster>::FastFiller>(*btlOutput, clusterId);
+        filler = std::make_unique<edmNew::DetSetVector<MTDCluster>::FastFiller>(*btlOutput, clusterId);
         if (saveMergedClusterConstituents_) {
           constituentsFiller.reset();
           constituentsFiller = std::make_unique<edmNew::DetSetVector<std::vector<FTLClusterRef>>::FastFiller>(
@@ -414,7 +414,7 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
             if (saveMergedClusterConstituents_)
               clusterRefs.push_back(edmNew::makeRefTo(btlClustersHandle, &clusterInSameDetId));
 
-            FTLMergedCluster mergedCluster = mergeClusters(mergedClusterClusters, geom, btlClustersHandle, cpe);
+            MTDCluster mergedCluster = mergeClusters(mergedClusterClusters, geom, btlClustersHandle, cpe);
             LogDebug("MTDMergedClusterProducer")
                 << "BTL merged cluster # " << std::setw(5) << index << " " << mergedCluster;
             filler->push_back(std::move(mergedCluster));
@@ -462,7 +462,7 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
         }
         //new filler when changing the rawId
         filler.reset();
-        filler = std::make_unique<edmNew::DetSetVector<FTLMergedCluster>::FastFiller>(*btlOutput, clusterId);
+        filler = std::make_unique<edmNew::DetSetVector<MTDCluster>::FastFiller>(*btlOutput, clusterId);
         if (saveMergedClusterConstituents_) {
           constituentsFiller.reset();
           constituentsFiller = std::make_unique<edmNew::DetSetVector<std::vector<FTLClusterRef>>::FastFiller>(
@@ -475,7 +475,7 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
       }
 
       mergedClusterClusters.push_back(cluster);
-      FTLMergedCluster mergedCluster = mergeClusters(mergedClusterClusters, geom, btlClustersHandle, cpe);
+      MTDCluster mergedCluster = mergeClusters(mergedClusterClusters, geom, btlClustersHandle, cpe);
       LogDebug("MTDMergedClusterProducer") << "BTL merged cluster # " << std::setw(5) << index << " " << mergedCluster;
       filler->push_back(std::move(mergedCluster));
       if (saveMergedClusterConstituents_) {
@@ -517,7 +517,7 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
     std::unique_ptr<edmNew::DetSetVector<std::vector<FTLClusterRef>>::FastFiller> constituentsFiller;
 
     for (const auto& detSet : *etlClustersHandle) {
-      edmNew::DetSetVector<FTLMergedCluster>::FastFiller filler(*etlOutput, detSet.id());
+      edmNew::DetSetVector<MTDCluster>::FastFiller filler(*etlOutput, detSet.id());
       std::unique_ptr<edmNew::DetSetVector<std::vector<FTLClusterRef>>::FastFiller> constituentsFiller;
       if (saveMergedClusterConstituents_) {
         constituentsFiller = std::make_unique<edmNew::DetSetVector<std::vector<FTLClusterRef>>::FastFiller>(
@@ -531,7 +531,7 @@ void MTDMergedClusterProducer::produce(edm::Event& e, const edm::EventSetup& es)
           singleClusterRefVec[0] = edmNew::makeRefTo(etlClustersHandle, &cluster);
           constituentsFiller->push_back(singleClusterRefVec);
         }
-        FTLMergedCluster mergedCluster = mergeClusters(singleClusterVec, geom, etlClustersHandle, cpe);
+        MTDCluster mergedCluster = mergeClusters(singleClusterVec, geom, etlClustersHandle, cpe);
         filler.push_back(mergedCluster);
         LogDebug("MTDMergedClusterProducer")
             << "ETL merged cluster # " << std::setw(5) << index << " " << mergedCluster;

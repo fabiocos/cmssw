@@ -1,26 +1,19 @@
-#ifndef DataFormats_FTLRecHit_FTLMergedCluster_h
-#define DataFormats_FTLRecHit_FTLMergedCluster_h
+#ifndef DataFormats_FTLRecHit_MTDCluster_h
+#define DataFormats_FTLRecHit_MTDCluster_h
 
 #include <vector>
 #include <unordered_set>
 #include <algorithm>
 #include "DataFormats/DetId/interface/DetId.h"
-#include "DataFormats/Common/interface/DetSetVector.h"
-#include "DataFormats/Common/interface/DetSetVectorNew.h"
-#include "DataFormats/Common/interface/DetSetRefVector.h"
-#include "DataFormats/Common/interface/Ref.h"
-#include "DataFormats/Common/interface/RefVector.h"
 
-#include "DataFormats/FTLRecHit/interface/FTLClusterCollections.h"
-
-class FTLMergedCluster {
+class MTDCluster {
 public:
   // Default constructor
-  constexpr FTLMergedCluster()
+  constexpr MTDCluster()
       : id_(0), energy_(0.0), time_(0.0), timeError_(0.0), x_(0.0), y_(0.0), xError_(0.0), yError_(0.0) {}
 
   // Constructor
-  FTLMergedCluster(DetId id, float energy, float time, float timeError, float x, float y, float xError, float yError)
+  MTDCluster(DetId id, float energy, float time, float timeError, float x, float y, float xError, float yError)
       : id_(id), energy_(energy), time_(time), timeError_(timeError), x_(x), y_(y), xError_(xError), yError_(yError) {}
 
   // Functions to access the data members
@@ -45,7 +38,7 @@ public:
   float hTimeError(size_t index) const { return hitsTimeError_[index]; }
   float hEnergy(size_t index) const { return hitsEnergy_[index]; }
 
-  bool operator==(FTLMergedCluster const& lh) const;
+  bool operator==(MTDCluster const& lh) const;
 
   void addHit(
       const DetId& id, const int row, const int col, const float time, const float timeError, const float energy);
@@ -74,6 +67,6 @@ private:
   std::vector<float> hitsEnergy_;
 };
 
-std::ostream& operator<<(std::ostream& s, const FTLMergedCluster& clu);
+std::ostream& operator<<(std::ostream& s, const MTDCluster& clu);
 
 #endif

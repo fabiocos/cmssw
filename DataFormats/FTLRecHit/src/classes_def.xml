@@ -30,20 +30,20 @@
   <class name="edm::RefVector<FTLClusterCollection>"/>
   <class name="edm::RefProd<FTLClusterCollection>"/>
   
-  <class name="FTLMergedCluster" ClassVersion="3">
+  <class name="MTDCluster" ClassVersion="3">
    <version ClassVersion="3" checksum="134474062"/>
   </class>
-  <class name="std::vector<FTLMergedCluster>"/>
-  <class name="edmNew::DetSetVector<FTLMergedCluster>"/>
-  <class name="FTLMergedClusterRef"/>
-  <class name="std::vector<FTLMergedClusterRef>"/>
-  <class name="edm::Wrapper<std::vector<FTLMergedCluster> >"/>
-  <class name="edm::Wrapper<edmNew::DetSetVector<FTLMergedCluster> >"/>
-  <class name="FTLMergedClusterCollection"/>
-  <class name="edm::Wrapper<FTLMergedClusterCollection>" />
-  <class name="edm::Ref<FTLMergedClusterCollection,FTLMergedCluster>"/>
-  <class name="edm::RefVector<FTLMergedClusterCollection>"/>
-  <class name="edm::RefProd<FTLMergedClusterCollection>"/>
+  <class name="std::vector<MTDCluster>"/>
+  <class name="edmNew::DetSetVector<MTDCluster>"/>
+  <class name="MTDClusterRef"/>
+  <class name="std::vector<MTDClusterRef>"/>
+  <class name="edm::Wrapper<std::vector<MTDCluster> >"/>
+  <class name="edm::Wrapper<edmNew::DetSetVector<MTDCluster> >"/>
+  <class name="MTDClusterCollection"/>
+  <class name="edm::Wrapper<MTDClusterCollection>" />
+  <class name="edm::Ref<MTDClusterCollection,MTDCluster>"/>
+  <class name="edm::RefVector<MTDClusterCollection>"/>
+  <class name="edm::RefProd<MTDClusterCollection>"/>
   <class name="std::vector<FTLClusterRef>"/>
   <class name="std::vector<std::vector<FTLClusterRef>>"/>
   <class name="edmNew::DetSetVector<std::vector<FTLClusterRef>>"/>

@@ -32,7 +32,7 @@
 #include "SimDataFormats/CaloAnalysis/interface/MtdSimLayerCluster.h"
 #include "SimDataFormats/CaloAnalysis/interface/MtdSimMergedCluster.h"
 #include "SimDataFormats/CaloAnalysis/interface/MtdSimMergedClusterFwd.h"
-#include "DataFormats/FTLRecHit/interface/FTLMergedClusterCollections.h"
+#include "DataFormats/FTLRecHit/interface/MTDClusterCollections.h"
 #include "DataFormats/FTLRecHit/interface/FTLClusterCollections.h"
 #include "DataFormats/ForwardDetId/interface/BTLDetId.h"
 #include "DataFormats/GeometryVector/interface/GlobalPoint.h"
@@ -58,7 +58,7 @@ private:
   void analyze(const edm::Event&, const edm::EventSetup&) override;
   void bookHistograms(DQMStore::IBooker&, edm::Run const&, edm::EventSetup const&) override;
 
-  edm::EDGetTokenT<FTLMergedClusterCollection> mergedClustersToken_;
+  edm::EDGetTokenT<MTDClusterCollection> mergedClustersToken_;
   edm::EDGetTokenT<FTLClusterCollection> clustersToken_;
 
   edm::EDGetTokenT<MtdSimMergedClusterCollection> simMergedClustersToken_;
@@ -128,7 +128,7 @@ MtdMergedClusterValidation::MtdMergedClusterValidation(const edm::ParameterSet& 
     : folder_(iConfig.getParameter<std::string>("folder")),
       mtdgeoToken_(esConsumes<MTDGeometry, MTDDigiGeometryRecord>()),
       mtdtopoToken_(esConsumes<MTDTopology, MTDTopologyRcd>()) {
-  mergedClustersToken_ = consumes<FTLMergedClusterCollection>(iConfig.getParameter<edm::InputTag>("mergedClusters"));
+  mergedClustersToken_ = consumes<MTDClusterCollection>(iConfig.getParameter<edm::InputTag>("mergedClusters"));
   clustersToken_ = consumes<FTLClusterCollection>(iConfig.getParameter<edm::InputTag>("clusters"));
   simMergedClustersToken_ =
       consumes<MtdSimMergedClusterCollection>(iConfig.getParameter<edm::InputTag>("simMergedClusters"));
@@ -139,7 +139,7 @@ MtdMergedClusterValidation::MtdMergedClusterValidation(const edm::ParameterSet& 
 void MtdMergedClusterValidation::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) {
   using namespace geant_units::operators;  // for energy conversion
 
-  edm::Handle<FTLMergedClusterCollection> mergedClustersHandle;
+  edm::Handle<MTDClusterCollection> mergedClustersHandle;
   iEvent.getByToken(mergedClustersToken_, mergedClustersHandle);
 
   edm::Handle<FTLClusterCollection> clustersHandle;
@@ -205,7 +205,7 @@ void MtdMergedClusterValidation::analyze(const edm::Event& iEvent, const edm::Ev
       }
 
       //get matched sim merged clusters
-      edm::Ref<edmNew::DetSetVector<FTLMergedCluster>, FTLMergedCluster> mcRef =
+      edm::Ref<edmNew::DetSetVector<MTDCluster>, MTDCluster> mcRef =
           edmNew::makeRefTo(mergedClustersHandle, &mc);
       auto range = r2sAssociationMap.equal_range(mcRef);
       if (range.first != range.second) {

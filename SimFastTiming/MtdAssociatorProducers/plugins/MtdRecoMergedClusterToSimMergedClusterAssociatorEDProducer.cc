@@ -29,8 +29,8 @@ public:
 private:
   void produce(edm::StreamID, edm::Event &, const edm::EventSetup &) const override;
 
-  edm::EDGetTokenT<FTLMergedClusterCollection> btlRecoClustersToken_;
-  edm::EDGetTokenT<FTLMergedClusterCollection> etlRecoClustersToken_;
+  edm::EDGetTokenT<MTDClusterCollection> btlRecoClustersToken_;
+  edm::EDGetTokenT<MTDClusterCollection> etlRecoClustersToken_;
   edm::EDGetTokenT<edmNew::DetSetVector<std::vector<FTLClusterRef>>> btlConstituentsToken_;
   edm::EDGetTokenT<edmNew::DetSetVector<std::vector<FTLClusterRef>>> etlConstituentsToken_;
   edm::EDGetTokenT<MtdSimMergedClusterCollection> simMergedClustersToken_;
@@ -42,8 +42,8 @@ MtdRecoMergedClusterToSimMergedClusterAssociatorEDProducer::MtdRecoMergedCluster
   produces<reco::MergedSimToRecoCollectionMtd>();
   produces<reco::MergedRecoToSimCollectionMtd>();
 
-  btlRecoClustersToken_ = consumes<FTLMergedClusterCollection>(pset.getParameter<edm::InputTag>("btlRecoClustersTag"));
-  etlRecoClustersToken_ = consumes<FTLMergedClusterCollection>(pset.getParameter<edm::InputTag>("etlRecoClustersTag"));
+  btlRecoClustersToken_ = consumes<MTDClusterCollection>(pset.getParameter<edm::InputTag>("btlRecoClustersTag"));
+  etlRecoClustersToken_ = consumes<MTDClusterCollection>(pset.getParameter<edm::InputTag>("etlRecoClustersTag"));
   btlConstituentsToken_ = consumes<edmNew::DetSetVector<std::vector<FTLClusterRef>>>(
       pset.getParameter<edm::InputTag>("btlConstituentsTag"));
   etlConstituentsToken_ = consumes<edmNew::DetSetVector<std::vector<FTLClusterRef>>>(
@@ -70,10 +70,10 @@ void MtdRecoMergedClusterToSimMergedClusterAssociatorEDProducer::produce(edm::St
   edm::Handle<reco::MtdRecoMergedClusterToSimMergedClusterAssociator> theAssociator;
   iEvent.getByToken(associatorToken_, theAssociator);
 
-  edm::Handle<FTLMergedClusterCollection> btlRecoClusters;
+  edm::Handle<MTDClusterCollection> btlRecoClusters;
   iEvent.getByToken(btlRecoClustersToken_, btlRecoClusters);
 
-  edm::Handle<FTLMergedClusterCollection> etlRecoClusters;
+  edm::Handle<MTDClusterCollection> etlRecoClusters;
   iEvent.getByToken(etlRecoClustersToken_, etlRecoClusters);
 
   edm::Handle<MtdSimMergedClusterCollection> simMergedClusters;

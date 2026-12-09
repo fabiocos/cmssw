@@ -3,7 +3,7 @@
 
 #include "DataFormats/Provenance/interface/ProductID.h"
 #include "DataFormats/Common/interface/HandleBase.h"
-#include "DataFormats/FTLRecHit/interface/FTLMergedClusterCollections.h"
+#include "DataFormats/FTLRecHit/interface/MTDClusterCollections.h"
 #include "SimDataFormats/CaloAnalysis/interface/MtdSimMergedClusterFwd.h"
 
 #include <vector>
@@ -11,12 +11,12 @@
 #include <algorithm>
 
 /**
- * Maps FTLMergedClusterRef to MtdSimMergedClusterRef
+ * Maps MTDClusterRef to MtdSimMergedClusterRef
  *
  */
 class MtdRecoMergedClusterToSimMergedClusterAssociationMap {
 public:
-  using key_type = FTLMergedClusterRef;
+  using key_type = MTDClusterRef;
   using mapped_type = MtdSimMergedClusterRef;
   using value_type = std::pair<key_type, std::vector<mapped_type>>;
   using map_type = std::vector<value_type>;
@@ -28,7 +28,7 @@ public:
   /// Destructor
   ~MtdRecoMergedClusterToSimMergedClusterAssociationMap();
 
-  void emplace_back(const FTLMergedClusterRef& recoClus, std::vector<MtdSimMergedClusterRef>& simClusVect) {
+  void emplace_back(const MTDClusterRef& recoClus, std::vector<MtdSimMergedClusterRef>& simClusVect) {
     map_.emplace_back(recoClus, simClusVect);
   }
 
@@ -42,7 +42,7 @@ public:
   const_iterator end() const { return map_.end(); }
   const_iterator cend() const { return map_.cend(); }
 
-  range equal_range(const FTLMergedClusterRef& key) const {
+  range equal_range(const MTDClusterRef& key) const {
     return std::equal_range(map_.begin(), map_.end(), value_type(key, std::vector<MtdSimMergedClusterRef>()), compare);
   }
 

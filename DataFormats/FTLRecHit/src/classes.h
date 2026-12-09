@@ -5,8 +5,7 @@
 #include "DataFormats/FTLRecHit/interface/FTLCluster.h"
 #include "DataFormats/FTLRecHit/interface/FTLClusterCollections.h"
 
-// FTLMergedClusters
-#include "DataFormats/FTLRecHit/interface/FTLMergedClusterCollections.h"
+#include "DataFormats/FTLRecHit/interface/MTDClusterCollections.h"
 #include "DataFormats/Common/interface/DetSetVectorNew.h"
 #include "DataFormats/Common/interface/Wrapper.h"
 

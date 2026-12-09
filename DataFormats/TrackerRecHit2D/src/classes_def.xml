@@ -14,7 +14,7 @@
    <version ClassVersion="3" checksum="2409258018"/>
   </class>
 
-  // before version 4, isTiming references pointed to FTLClusters, not FTLMergedClusters 
+  // before version 4, isTiming references pointed to FTLClusters, not MTDClusters 
   <ioread sourceClass="io_v1::OmniClusterRef"
           targetClass="io_v1::OmniClusterRef"
           version="[-3]"
@@ -25,7 +25,7 @@
     me = onfile.me;
     if (newObj->isTiming()) {
       throw cms::Exception("IncompatibleMTDClusterReference")
-          << "Reading an old OmniClusterRef that containst a reference to an FTLCluster. This version expects FTLMergedClusters. Please drop the old objects containing FTLClusters and rerun the MTDMergedCluster TrackingRecHit producers.";
+          << "Reading an old OmniClusterRef that containst a reference to an FTLCluster. This version expects MTDClusters. Please drop the old objects containing FTLClusters and rerun the MTDMergedCluster TrackingRecHit producers.";
     }
    ]]>
   </ioread>

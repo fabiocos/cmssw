@@ -52,9 +52,9 @@ public:
   };
 
   struct MergedClusterParam {
-    MergedClusterParam(const FTLMergedCluster& cl) : theMergedCluster(&cl) {}
+    MergedClusterParam(const MTDCluster& cl) : theMergedCluster(&cl) {}
     virtual ~MergedClusterParam() = default;
-    const FTLMergedCluster* theMergedCluster;
+    const MTDCluster* theMergedCluster;
   };
 
 public:
@@ -77,7 +77,7 @@ public:
     return getParameters(cl, det);
   }
 
-  inline ReturnType getParameters(const FTLMergedCluster& cl, const GeomDetUnit& det) const override {
+  inline ReturnType getParameters(const MTDCluster& cl, const GeomDetUnit& det) const override {
     DetParam const& dp = detParam(det);
     MergedClusterParam mcp(cl);
 
@@ -86,7 +86,7 @@ public:
     return tuple;
   }
 
-  inline ReturnType getParameters(const FTLMergedCluster& cl,
+  inline ReturnType getParameters(const MTDCluster& cl,
                                   const GeomDetUnit& det,
                                   const LocalTrajectoryParameters& ltp) const override {
     return getParameters(cl, det);

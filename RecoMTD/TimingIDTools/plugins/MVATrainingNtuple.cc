@@ -115,8 +115,8 @@ private:
   edm::EDGetTokenT<edm::ValueMap<int>> trackAssocToken_;
   edm::EDGetTokenT<reco::TPToMergedSimCollectionMtd> tp2SimAssociationMapToken_;
   edm::EDGetTokenT<MtdRecoMergedClusterToSimMergedClusterAssociationMap> r2sAssociationMapToken_;
-  edm::EDGetTokenT<FTLMergedClusterCollection> btlRecCluToken_;
-  edm::EDGetTokenT<FTLMergedClusterCollection> etlRecCluToken_;
+  edm::EDGetTokenT<MTDClusterCollection> btlRecCluToken_;
+  edm::EDGetTokenT<MTDClusterCollection> etlRecCluToken_;
 
   edm::EDGetTokenT<edm::ValueMap<float>> pathLengthToken_;
   edm::EDGetTokenT<edm::ValueMap<float>> momentumToken_;
@@ -159,8 +159,8 @@ MVATrainingNtuple::MVATrainingNtuple(const edm::ParameterSet& iConfig)
   simToRecoAssociationToken_ =
       consumes<reco::SimToRecoCollection>(iConfig.getParameter<edm::InputTag>("TPtoRecoTrackAssoc"));
   trackingVertexCollectionToken_ = consumes<TrackingVertexCollection>(iConfig.getParameter<edm::InputTag>("SimTag"));
-  btlRecCluToken_ = consumes<FTLMergedClusterCollection>(iConfig.getParameter<edm::InputTag>("recCluTagBTL"));
-  etlRecCluToken_ = consumes<FTLMergedClusterCollection>(iConfig.getParameter<edm::InputTag>("recCluTagETL"));
+  btlRecCluToken_ = consumes<MTDClusterCollection>(iConfig.getParameter<edm::InputTag>("recCluTagBTL"));
+  etlRecCluToken_ = consumes<MTDClusterCollection>(iConfig.getParameter<edm::InputTag>("recCluTagETL"));
   pathLengthToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("pathLengthSrc"));
   momentumToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("momentumSrc"));
   sigmatimeToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("sigmaSrc"));
@@ -642,7 +642,7 @@ void MVATrainingNtuple::analyze(const edm::Event& iEvent, const edm::EventSetup&
                  "sigmat0 ValueMap: this should not happen";
         }
 
-        std::vector<edm::Ref<edmNew::DetSetVector<FTLMergedCluster>, FTLMergedCluster>> recoClustersRefs;
+        std::vector<edm::Ref<edmNew::DetSetVector<MTDCluster>, MTDCluster>> recoClustersRefs;
 
         if (std::abs(trackGen.eta()) < etacutBTL_) {
           // --- all BTL tracks (with and without hit in MTD) ---

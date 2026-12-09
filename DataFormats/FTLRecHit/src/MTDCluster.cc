@@ -1,8 +1,8 @@
-#include "DataFormats/FTLRecHit/interface/FTLMergedCluster.h"
+#include "DataFormats/FTLRecHit/interface/MTDCluster.h"
 #include "DataFormats/ForwardDetId/interface/ForwardSubdetector.h"
 #include <iomanip>
 
-std::ostream& operator<<(std::ostream& s, const FTLMergedCluster& clu) {
+std::ostream& operator<<(std::ostream& s, const MTDCluster& clu) {
   if (clu.id().det() == DetId::Forward && clu.id().subdetId() == FastTime) {
     s << " DetId " << clu.id().rawId() << " # hits " << std::setw(2) << clu.nHits() << " : " << std::setprecision(3)
       << std::scientific << std::setw(8) << clu.energy() << " GeV, " << std::fixed << std::setw(8) << clu.time()
@@ -15,11 +15,11 @@ std::ostream& operator<<(std::ostream& s, const FTLMergedCluster& clu) {
     }
     return s;
   } else {
-    return s << "FTLMergedCluster undefined subdetector";
+    return s << "MTDCluster undefined subdetector";
   }
 }
 
-bool FTLMergedCluster::operator==(FTLMergedCluster const& lh) const {
+bool MTDCluster::operator==(MTDCluster const& lh) const {
   bool isSame = nHits() == lh.nHits();
   if (isSame) {
     for (size_t index = 0; index < nHits(); index++) {
@@ -29,7 +29,7 @@ bool FTLMergedCluster::operator==(FTLMergedCluster const& lh) const {
   return isSame;
 }
 
-const std::vector<DetId> FTLMergedCluster::clusterIds() const {
+const std::vector<DetId> MTDCluster::clusterIds() const {
   if (hitsDetId_.size() == 1) {
     return hitsDetId_;
   }
@@ -40,7 +40,7 @@ const std::vector<DetId> FTLMergedCluster::clusterIds() const {
   return listId;
 }
 
-size_t FTLMergedCluster::nClusters() const {
+size_t MTDCluster::nClusters() const {
   if (hitsDetId_.size() == 1) {
     return 1;
   }
@@ -50,7 +50,7 @@ size_t FTLMergedCluster::nClusters() const {
   }
   return seen.size();
 }
-void FTLMergedCluster::addHit(
+void MTDCluster::addHit(
     const DetId& id, const int row, const int col, const float time, const float timeError, const float energy) {
   hitsDetId_.push_back(id);
   const uint8_t row8 = static_cast<uint8_t>(row);

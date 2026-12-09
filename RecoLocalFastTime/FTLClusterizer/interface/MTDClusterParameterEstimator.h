@@ -9,7 +9,7 @@
 #include "TrackingTools/TrajectoryState/interface/TrajectoryStateOnSurface.h"
 
 #include "DataFormats/FTLRecHit/interface/FTLCluster.h"
-#include "DataFormats/FTLRecHit/interface/FTLMergedClusterCollections.h"
+#include "DataFormats/FTLRecHit/interface/MTDClusterCollections.h"
 #include "FWCore/Utilities/interface/Exception.h"
 
 #include <tuple>
@@ -40,14 +40,14 @@ public:
                                    const TrajectoryStateOnSurface& tsos) const {
     return getParameters(cl, det, tsos.localParameters());
   }
-  // FTLMergedCluster overloads
-  virtual ReturnType getParameters(const FTLMergedCluster& cl, const GeomDetUnit& det) const = 0;
+  // MTDCluster overloads
+  virtual ReturnType getParameters(const MTDCluster& cl, const GeomDetUnit& det) const = 0;
 
-  virtual ReturnType getParameters(const FTLMergedCluster& cl,
+  virtual ReturnType getParameters(const MTDCluster& cl,
                                    const GeomDetUnit& det,
                                    const LocalTrajectoryParameters& ltp) const = 0;
 
-  virtual ReturnType getParameters(const FTLMergedCluster& cl,
+  virtual ReturnType getParameters(const MTDCluster& cl,
                                    const GeomDetUnit& det,
                                    const TrajectoryStateOnSurface& tsos) const {
     return getParameters(cl, det, tsos.localParameters());
